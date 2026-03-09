@@ -1,0 +1,144 @@
+﻿@page "/products"
+@using AutoMapper
+@using BlazorServerApp.Application.Abstractions.Auth
+@using BlazorServerApp.Application.Abstractions.Persistence
+@using  BlazorServerApp.Application.DTOs
+@using Microsoft.AspNetCore.Authorization
+@using System.Security.Claims
+@* @attribute [Authorize] *@
+@using Serilog
+
+@attribute [AllowAnonymous]
+@inject IProductRepository ProductsRepo
+@inject IProductService ProductService
+@inject IMapper Mapper
+@inject IHttpContextAccessor HttpContextAccessor
+
+@if (HttpContextAccessor.HttpContext?.User?.Identity?.IsAuthenticated == true)
+{
+    <div>Welcome, @GetUserName()!</div>
+}
+<h3>Products</h3>
+
+<button class="btn btn-success mb-2" @onclick="NewProduct">New</button>
+
+@if (_Produtitems is null)
+{
+    <p>Loading...</p>
+}
+else
+{
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Code</th>
+                <th>Name</th>
+                <th>Price</th>
+                <th>Active</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var p in _Produtitems)
+            {
+                <tr>
+                    <td>@p.Code</td>
+                    <td>@p.Name</td>
+                    <td>@p.Price</td>
+                    <td>@p.IsActive</td>
+                    <td class="text-end">
+                        <button class="btn btn-sm btn-primary me-1" @onclick="() => Edit(p.Id)">Edit</button>
+                        <button class="btn btn-sm btn-danger" @onclick="() => Delete(p.Id)">Delete</button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@if (_editing is not null)
+{
+    <div class="card p-3">
+        <h5>@(_editing.Id == 0 ? "Create" : "Edit") Product</h5>
+
+        <EditForm Model="_editing" OnValidSubmit="Save">
+            <div class="row">
+                <div class="col-md-3">
+                    <label>Code</label>
+                    <InputText class="form-control" @bind-Value="_editing.Code" />
+                </div>
+                <div class="col-md-5">
+                    <label>Name</label>
+                    <InputText class="form-control" @bind-Value="_editing.Name" />
+                </div>
+                <div class="col-md-2">
+                    <label>Price</label>
+                    <InputNumber class="form-control" @bind-Value="_editing.Price" />
+                </div>
+                <div class="col-md-2">
+                    <label>Active</label>
+                    <InputCheckbox class="form-check-input" @bind-Value="_editing.IsActive" />
+                </div>
+            </div>
+
+            <div class="mt-2">
+                <button class="btn btn-primary me-2" type="submit">Save</button>
+                <button class="btn btn-secondary" type="button" @onclick="Cancel">Cancel</button>
+            </div>
+        </EditForm>
+    </div>
+}
+
+@code {
+    private List<BlazorServerApp.Domain.Entities.Product>? _items;
+    private List<BlazorServerApp.Application.DTOs.Products.ProductDto>? _Produtitems;
+
+   // private ProductDto newProduct = new();
+    private bool showModal = false;
+    private BlazorServerApp.Domain.Entities.Product? _editing;
+    protected override async Task OnInitializedAsync(){
+     Log.Information("Getting product list");
+
+        _items = (await ProductsRepo.GetAllAsync(CancellationToken.None)).ToList();
+
+        _Produtitems = (await ProductService.GetAllAsync(CancellationToken.None)).ToList();
+     Log.Information("Got product list" );
+    
+    }
+    private void NewProduct() => _editing = new BlazorServerApp.Domain.Entities.Product { IsActive = true };
+
+    private async Task Edit(int id)
+        => _editing = await ProductsRepo.GetByIdAsync(id, CancellationToken.None);
+
+    private async Task Save()
+    {
+        if (_editing is null) return;
+
+        if (_editing.Id == 0)
+            await ProductsRepo.InsertAsync(_editing, CancellationToken.None);
+        else
+            await ProductsRepo.UpdateAsync(_editing, CancellationToken.None);
+
+        _editing = null;
+        _items = (await ProductsRepo.GetAllAsync(CancellationToken.None)).ToList();
+    }
+
+    private void Cancel() => _editing = null;
+
+    private async Task Delete(int id)
+    {
+        await ProductsRepo.DeleteAsync(id, CancellationToken.None);
+        _items = (await ProductsRepo.GetAllAsync(CancellationToken.None)).ToList();
+    }
+
+    private string GetUserName()
+    {
+        var user = HttpContextAccessor.HttpContext?.User;
+        if (user == null || !user.Identity.IsAuthenticated)
+            return "Guest";
+
+        // Try to get display name, fallback to username
+        var displayName = user.Claims.FirstOrDefault(c => c.Type == ClaimTypes.Name)?.Value;
+        return !string.IsNullOrWhiteSpace(displayName) ? displayName : user.Identity.Name ?? "User";
+    }
+}

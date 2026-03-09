@@ -1,0 +1,24 @@
+﻿@namespace BlazorServerApp.Web.Components.Layout
+@inherits LayoutComponentBase
+
+<div style="min-height:100vh;display:flex;flex-direction:column;background:#ffffff;">
+    <header style="background:#f6f6f6;padding:24px 0;">
+        <div style="max-width:600px;margin:auto;display:flex;align-items:center;">
+            <img src="https://www.sabic.com/assets/images/logo.svg" alt="SABIC Logo" style="height:48px;margin-right:16px;" />
+            <span style="color:#ffb600;font-size:2rem;font-weight:600;">Blazor Portal</span>
+        </div>
+    </header>
+
+    <main style="flex:1;display:flex;align-items:center;justify-content:center;">
+        <div style="width:100%;max-width:420px;">
+            <div class="shadow" style="background:white;border-radius:12px;padding:32px 24px;">
+                @Body
+            </div>
+        </div>
+    </main>
+
+    <footer style="background:#f6f6f6;color:#fff;padding:16px 0;text-align:center;font-size:0.95rem;">
+        &copy; @DateTime.Now.Year SABIC. All rights reserved.
+    </footer>
+</div>
+

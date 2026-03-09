@@ -1,0 +1,125 @@
+﻿@page "/"
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@using Microsoft.AspNetCore.Authentication
+@using Microsoft.AspNetCore.Components.Authorization
+    @layout MainLayout
+
+<PageTitle>Home</PageTitle>
+
+
+@if (userName != null)
+{
+    <!-- Your home page content here -->
+    <h1>Welcome to BLAZOR Portal</h1>
+}
+@* <p>Welcome, @userName!</p> *@
+    @inherits LayoutComponentBase
+    @inject IHttpContextAccessor HttpContextAccessor
+    @inject NavigationManager Nav
+
+@*  @code {
+        private bool isMenuCollapsed = false;
+
+        private void ToggleMenu()
+        {
+            isMenuCollapsed = !isMenuCollapsed;
+        }
+
+        private string GetUserName()
+        {
+            var user = HttpContextAccessor.HttpContext?.User;
+            if (user == null || !user.Identity?.IsAuthenticated == true)
+                return "Guest";
+
+            var displayName = user.Claims.FirstOrDefault(c => c.Type == System.Security.Claims.ClaimTypes.Name)?.Value;
+            return !string.IsNullOrWhiteSpace(displayName) ? displayName : user.Identity.Name ?? "User";
+        }
+
+        private bool IsAuthenticated =>
+            HttpContextAccessor.HttpContext?.User?.Identity?.IsAuthenticated == true;
+
+        private async Task LogoutAsync()
+        {
+            var ctx = HttpContextAccessor.HttpContext!;
+            await ctx.SignOutAsync(Microsoft.AspNetCore.Authentication.Cookies.CookieAuthenticationDefaults.AuthenticationScheme);
+            Nav.NavigateTo("/login", forceLoad: true);
+        }
+    }
+
+    <div style="min-height:100vh;display:flex;flex-direction:column;background:#f5f6fa;">
+        <header style="background:#0033a0;padding:18px 0;">
+            <div style="max-width:1200px;margin:auto;display:flex;align-items:center;justify-content:space-between;">
+                <div style="display:flex;align-items:center;">
+                    <img src="https://www.sabic.com/assets/images/logo.svg" alt="SABIC Logo" style="height:40px;margin-right:16px;" />
+                    <span style="color:#ffb600;font-size:1.7rem;font-weight:600;">SABIC Portal</span>
+                </div>
+                <div style="color:#ffb600;font-size:1.1rem;font-weight:500;display:flex;align-items:center;">
+                    <span style="margin-right:8px;">👤</span>@GetUserName()
+                    @if (IsAuthenticated)
+                    {
+                        <button @onclick="LogoutAsync"
+                                style="margin-left:16px;background:#ffb600;color:#0033a0;border:none;padding:6px 16px;border-radius:4px;font-weight:600;cursor:pointer;">
+                            Logout
+                        </button>
+                    }
+                </div>
+            </div>
+        </header>
+
+        <div style="flex:1;display:flex;max-width:1200px;margin:auto;width:100%;">
+            <nav style="background:#0033a0;color:#fff;width:@(isMenuCollapsed ? "60px" : "220px");transition:width 0.2s;display:flex;flex-direction:column;align-items:@(isMenuCollapsed ? "center" : "flex-start");">
+                <button @onclick="ToggleMenu" style="background:none;border:none;color:#ffb600;padding:12px;font-size:1.2rem;cursor:pointer;width:100%;">
+                    <span>@(isMenuCollapsed ? "☰" : "⮜")</span>
+                </button>
+                <div style="width:100%;">
+                    <ul style="list-style:none;padding:0;margin:0;display:@(isMenuCollapsed ? "none" : "block");">
+                        <li style="padding:12px 18px;">
+                            <NavLink href="/" style="color:#fff;text-decoration:none;font-weight:500;">Home</NavLink>
+                        </li>
+                        <li style="padding:12px 18px;">
+                            <NavLink href="/products" style="color:#fff;text-decoration:none;font-weight:500;">Products</NavLink>
+                        </li>
+                        <li style="padding:12px 18px;">
+                            <NavLink href="/about" style="color:#fff;text-decoration:none;font-weight:500;">About</NavLink>
+                        </li>
+                        <li style="padding:12px 18px;">
+                            <NavLink href="/contact" style="color:#fff;text-decoration:none;font-weight:500;">Contact</NavLink>
+                        </li>
+                    </ul>
+                </div>
+            </nav>
+
+            <main style="flex:1;padding:32px 24px;">
+                @Body
+            </main>
+        </div>
+
+        <footer style="background:#0033a0;color:#fff;padding:16px 0;text-align:center;font-size:0.95rem;">
+            &copy; @DateTime.Now.Year SABIC. All rights reserved.
+        </footer>
+    </div>
+}
+else
+{
+    <p>You are not logged in.</p>
+}
+
+*@
+@code {
+    private string? userName;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        var user = authState.User;
+
+        if (user.Identity?.IsAuthenticated == true)
+        {
+            userName = user.Identity.Name;
+        }
+        else
+        {
+            userName = null;
+        }
+    }
+}

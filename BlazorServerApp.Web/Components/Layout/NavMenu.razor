@@ -1,0 +1,71 @@
+﻿@inject NavigationManager Nav
+
+<div class="navmenu @(isCollapsed ? "collapsed" : "")">
+    <button class="btn btn-sm btn-outline-light w-100 mb-2" @onclick="Toggle">
+        @(isCollapsed ? "»" : "« Collapse")
+    </button>
+
+    <ul class="nav flex-column">
+        <li class="nav-item">
+            <a class="nav-link" href="/products" title="Products">
+                <span class="icon">📦</span>
+                @if (!isCollapsed)
+                {
+                    <span class="label">Products</span>
+                }
+            </a>
+        </li>
+        <li style="padding:12px 18px;">
+            <NavLink href="/" style="color:#fff;text-decoration:none;font-weight:500;">Home</NavLink>
+        </li>
+        <li style="padding:12px 18px;">
+            <NavLink href="/products" style="color:#fff;text-decoration:none;font-weight:500;">Products</NavLink>
+        </li>
+        <li style="padding:12px 18px;">
+            <NavLink href="/about" style="color:#fff;text-decoration:none;font-weight:500;">About</NavLink>
+        </li>
+        <li style="padding:12px 18px;">
+            <NavLink href="/contact" style="color:#fff;text-decoration:none;font-weight:500;">Contact</NavLink>
+        </li>
+    </ul>
+</div>
+
+@code {
+    private bool isCollapsed;
+
+    private void Toggle() => isCollapsed = !isCollapsed;
+}
+
+@* <div class="top-row ps-3 navbar navbar-dark">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="">BlazorServerApp.Web</a>
+    </div>
+</div>
+
+<input type="checkbox" title="Navigation menu" class="navbar-toggler" />
+
+<div class="nav-scrollable" onclick="document.querySelector('.navbar-toggler').click()">
+    <nav class="flex-column">
+        <div class="nav-item px-3">
+            <NavLink class="nav-link" href="" Match="NavLinkMatch.All">
+                <span class="bi bi-house-door-fill-nav-menu" aria-hidden="true"></span> Home
+            </NavLink>
+        </div>
+
+        <div class="nav-item px-3">
+            <NavLink class="nav-link" href="counter">
+                <span class="bi bi-plus-square-fill-nav-menu" aria-hidden="true"></span> Counter
+            </NavLink>
+        </div>
+
+        <div class="nav-item px-3">
+            <NavLink class="nav-link" href="weather">
+                <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span> Weather
+            </NavLink>
+        </div>
+    </nav>
+</div>
+
+ *@
+
+

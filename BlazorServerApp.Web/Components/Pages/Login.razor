@@ -1,0 +1,154 @@
+﻿@page "/login"
+@attribute [AllowAnonymous]
+@layout BlazorServerApp.Web.Components.Layout.ExternalLayout
+@using System.Security.Claims
+@using BlazorServerApp.Application.Abstractions.Auth
+@using BlazorServerApp.Application.Validators
+@using BlazorServerApp.Web.models
+@using Microsoft.AspNetCore.Authentication
+@using Microsoft.AspNetCore.Authentication.Cookies
+@using Microsoft.AspNetCore.Authorization
+@using BlazorServerApp.Application.DTOs.Auth
+@using System.ComponentModel.DataAnnotations
+@using BlazorServerApp.Web.Components.Layout
+
+@inject IAuthService Auth
+@inject IHttpContextAccessor HttpContextAccessor
+@inject NavigationManager Nav
+
+<EditForm Model="@_model" OnValidSubmit="HandleLogin" Formname="LoginForm">
+    <DataAnnotationsValidator />
+    <ValidationSummary />
+    <div class="card p-3" style="max-width:420px;margin:40px auto;">
+        <h4>Sign in</h4>
+
+        <div class="mb-2">
+            <label>Username</label>
+            <InputText class="form-control" @bind-Value="_model.UserName" />
+            @* <ValidationMessage For="@(() => _model.UserName)" /> *@
+        </div>
+
+        <div class="mb-2">
+            <label>Password</label>
+            <InputText class="form-control" type="password" @bind-Value="_model.Password" />
+            @* <ValidationMessage For="@(() => _model.Password)" /> *@
+        </div>
+
+        @if (!string.IsNullOrWhiteSpace(_error))
+        {
+            <div class="alert alert-danger">@_error</div>
+        }
+
+        <button class="btn btn-primary w-100" type="submit">Login</button>
+    </div>
+</EditForm>
+
+
+@code {
+
+
+    // Mutable model for form binding
+    [SupplyParameterFromForm]
+    private LoginModel _model { get; set; } = new();
+    private string? _error;
+
+    [Parameter]
+    [SupplyParameterFromQuery]
+    public string? ReturnUrl { get; set; }
+
+    private async Task HandleLogin()
+    {
+
+
+        Console.WriteLine($"Username: {_model.UserName}, Password: {_model.Password}");
+        _error = null;
+
+       
+
+        // Map mutable model to immutable LoginRequest
+        var request = new LoginRequest(_model.UserName, _model.Password);
+
+         var validator = new LoginRequestValidator();
+        var validationresult = validator.Validate(request);
+        if (!validationresult.IsValid)
+        {
+            // Handle validation errors
+            _error = validationresult.Errors[0].ErrorMessage.ToString();
+            return;
+        }
+
+        var result = await Auth.ValidateCredentialsAsync(request, CancellationToken.None);
+        if (!result.Success)
+        {
+            _error = result.Error;
+            return;
+        }
+
+        var claims = new List<Claim>
+        {
+            new(ClaimTypes.NameIdentifier, result.UserId!.Value.ToString()),
+            new(ClaimTypes.Name, result.DisplayName ?? _model.UserName),
+            new("ActiveRole", "User")
+        };
+
+        var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
+        var principal = new ClaimsPrincipal(identity);
+
+        var ctx = HttpContextAccessor.HttpContext!;
+        await ctx.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, principal);
+        Nav.NavigateTo(GetSafeReturnUrl(), forceLoad: true);
+
+        // Nav.NavigateTo("/products", forceLoad: true);
+    }
+    private string GetSafeReturnUrl()
+    {
+        if (string.IsNullOrWhiteSpace(ReturnUrl))
+            return "/products"; // Default
+
+        var uri = Nav.ToAbsoluteUri(ReturnUrl);
+        // Only allow local URLs (no host, no scheme)
+        if (uri.IsAbsoluteUri && (uri.Host != Nav.ToAbsoluteUri("/").Host || uri.Scheme != Nav.ToAbsoluteUri("/").Scheme))
+            return "/products";
+
+        // Prevent open redirects
+        if (!ReturnUrl.StartsWith("/"))
+            return "/products";
+
+        return ReturnUrl;
+    }
+
+
+
+}
+@* @code {
+    private LoginRequest _model = new("", "");
+    private string? _error;
+
+    private async Task HandleLogin()
+    {
+        _error = null;
+
+        var result = await Auth.ValidateCredentialsAsync(_model, CancellationToken.None);
+        if (!result.Success)
+        {
+            _error = result.Error;
+            return;
+        }
+
+        // cookie auth is the standard server-side approach for Blazor Server [9](https://learn.microsoft.com/en-us/aspnet/core/blazor/security/?view=aspnetcore-10.0)
+        var claims = new List<Claim>
+        {
+            new(ClaimTypes.NameIdentifier, result.UserId!.Value.ToString()),
+            new(ClaimTypes.Name, result.DisplayName ?? _model.UserName),
+            new("ActiveRole", "User") // initial role; update via role switcher
+        };
+
+        var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
+        var principal = new ClaimsPrincipal(identity);
+
+        var ctx = HttpContextAccessor.HttpContext!;
+        await ctx.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, principal);
+
+        Nav.NavigateTo("/products", forceLoad: true);
+    }
+}*@

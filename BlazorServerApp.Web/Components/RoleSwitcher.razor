@@ -1,0 +1,48 @@
+﻿@using System.Security.Claims
+@using Microsoft.AspNetCore.Authentication
+@using Microsoft.AspNetCore.Authentication.Cookies
+@inject IHttpContextAccessor HttpContextAccessor
+
+@* 
+@attribute [Authorize]
+@if (UserHasRole("Admin"))
+{
+    <button class="btn btn-danger">Admin-only action</button>
+}
+ *@
+
+<select class="form-select form-select-sm" style="width:160px" @onchange="ChangeRole">
+    @foreach (var r in _roles)
+    {
+        <option value="@r" selected="@(r == _activeRole)">@r</option>
+    }
+</select>
+
+@code {
+    private List<string> _roles = new() { "User", "Admin" }; // replace with DB roles
+    private string _activeRole = "User";
+
+    protected override void OnInitialized()
+    {
+        var user = HttpContextAccessor.HttpContext?.User;
+        _activeRole = user?.FindFirst("ActiveRole")?.Value ?? "User";
+    }
+
+    private async Task ChangeRole(ChangeEventArgs e)
+    {
+        var newRole = e.Value?.ToString() ?? "User";
+        var ctx = HttpContextAccessor.HttpContext!;
+        var current = ctx.User;
+
+        var claims = current.Claims
+            .Where(c => c.Type != "ActiveRole")
+            .ToList();
+        claims.Add(new Claim("ActiveRole", newRole));
+
+        var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
+        await ctx.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, new ClaimsPrincipal(identity));
+
+        // force reload so the new claim is picked everywhere
+        ctx.Response.Redirect(ctx.Request.Path);
+    }
+}
