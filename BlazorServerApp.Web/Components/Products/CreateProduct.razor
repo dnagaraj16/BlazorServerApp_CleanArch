@@ -1,0 +1,26 @@
+﻿@using BlazorServerApp.Application.Abstractions.Auth
+@using BlazorServerApp.Application.DTOs.Products
+@using BlazorServerApp.Application.Services
+@inject IProductService ProductService
+
+<div>
+    <input @bind="@newProduct.Code" placeholder="Code" />
+
+    <input @bind="@newProduct.Name" placeholder="Name" />
+
+    <input @bind="@newProduct.Price"  placeholder="Price" />
+    <button @onclick="Create">Create</button>
+</div>
+
+@code {
+    [Parameter] public EventCallback OnProductCreated { get; set; }
+    private ProductDto newProduct{ get; set; } 
+    // private string Name { get; set; }
+    // private decimal Price { get; set; }
+
+    private async Task Create()
+    {
+        await ProductService.AddAsync(new ProductDto { Code = newProduct.Code, Name = newProduct.Name, Price = newProduct.Price });
+        await OnProductCreated.InvokeAsync();
+    }
+}

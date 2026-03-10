@@ -12,9 +12,11 @@ namespace BlazorServerApp.Application.Services
         //{
         //    _productRepository = productRepository;
         //}
-        Task IProductService.AddAsync(ProductDto product)
+        async Task<int> IProductService.AddAsync(ProductDto product)
         {
-            throw new NotImplementedException();
+            int productID = 0;
+            productID= await productRepository.InsertAsync(product, CancellationToken.None);
+            return productID;
         }
 
         async Task<List<ProductDto>> IProductService.GetAllAsync(CancellationToken ct)

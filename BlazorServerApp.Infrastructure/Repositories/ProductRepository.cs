@@ -1,4 +1,5 @@
 ﻿using BlazorServerApp.Application.Abstractions.Persistence;
+using BlazorServerApp.Application.DTOs.Products;
 using BlazorServerApp.Domain.Entities;
 using BlazorServerApp.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
@@ -49,7 +50,7 @@ namespace BlazorServerApp.Infrastructure.Repositories
             return rows.FirstOrDefault();
         }
 
-        public async Task<int> InsertAsync(Product product, CancellationToken ct)
+        public async Task<int> InsertAsync(ProductDto product, CancellationToken ct)
         {
             // returns rows affected (or adapt to OUTPUT param if you need new Id)
             return await _sp.ExecAsync(

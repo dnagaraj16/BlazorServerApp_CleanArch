@@ -7,7 +7,7 @@ namespace BlazorServerApp.Application.Abstractions.Auth
     {
         Task<List<ProductDto>> GetAllAsync(CancellationToken ct);
         Task<ProductDto?> GetByIdAsync(int id);
-        Task AddAsync(ProductDto product);
+        Task<int> AddAsync(ProductDto product);
         Task UpdateAsync(ProductDto product);
     }
 }

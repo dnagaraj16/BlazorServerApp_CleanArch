@@ -1,0 +1,154 @@
+﻿@page "/myproduct"
+@layout MainLayout
+@rendermode InteractiveServer
+@using BlazorServerApp.Web.DTOs
+<h3>MyProduct</h3>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+	<h5 class="mb-0">List of Products</h5>
+	<button class="btn btn-primary" @onclick="OpenAddModal">Add New Product</button>
+</div>
+
+@if (products.Count == 0)
+{
+	<div class="alert alert-info">No products available. Click "Add New Product" to create one.</div>
+}
+else
+{
+	<table class="table table-striped table-bordered">
+		<thead>
+			<tr>
+				<th>Name</th>
+				<th>Price</th>
+				<th>Description</th>
+				<th style="width: 180px;">Actions</th>
+			</tr>
+		</thead>
+		<tbody>
+			@foreach (var product in products)
+			{
+				<tr>
+					<td>@product.Name</td>
+					<td>@product.Price.ToString("C")</td>
+					<td>@product.Description</td>
+					<td>
+						<div class="d-flex gap-2">
+							<button class="btn btn-sm btn-warning" @onclick="() => OpenEditModal(product)">Edit</button>
+							<button class="btn btn-sm btn-danger" @onclick="() => ConfirmDelete(product)">Delete</button>
+						</div>
+					</td>
+				</tr>
+			}
+		</tbody>
+	</table>
+}
+
+<ProductModal IsVisible="showModal" Product="currentProduct" OnSave="HandleSave" OnCancel="HandleCancel" />
+
+@if (showDeleteConfirmation)
+{
+	<div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.5);">
+		<div class="modal-dialog">
+			<div class="modal-content">
+				<div class="modal-header">
+					<h5 class="modal-title">Confirm Delete</h5>
+					<button type="button" class="btn-close" @onclick="CloseDeleteConfirmation"></button>
+				</div>
+				<div class="modal-body">
+					Are you sure you want to delete <strong>@productToDelete?.Name</strong>?
+				</div>
+				<div class="modal-footer">
+					<button type="button" class="btn btn-secondary" @onclick="CloseDeleteConfirmation">Cancel</button>
+					<button type="button" class="btn btn-danger" @onclick="DeleteProduct">Delete</button>
+				</div>
+			</div>
+		</div>
+	</div>
+}
+
+
+@code {
+	private readonly List<ProductVm> products =
+	[
+		new() { Id = 1, Name = "Sample Product 1", Price = 25.99m, Description = "Sample description 1" },
+		new() { Id = 2, Name = "Sample Product 2", Price = 12.50m, Description = "Sample description 2" }
+	];
+
+	private ProductVm currentProduct = new();
+	private ProductVm? productToDelete;
+
+	private bool showModal;
+	private bool showDeleteConfirmation;
+
+	private int nextId = 3;
+
+	private void OpenAddModal()
+	{
+		currentProduct = new ProductVm();
+		showModal = true;
+	}
+
+	private void OpenEditModal(ProductVm product)
+	{
+		currentProduct = new ProductVm
+		{
+			Id = product.Id,
+			Name = product.Name,
+			Price = product.Price,
+			Description = product.Description
+		};
+
+		showModal = true;
+	}
+
+	private void HandleSave()
+	{
+		if (currentProduct.Id == 0)
+		{
+			// Add new product
+			currentProduct.Id = nextId++;
+			products.Add(currentProduct);
+		}
+		else
+		{
+			// Update existing product
+			var existingProduct = products.FirstOrDefault(p => p.Id == currentProduct.Id);
+			if (existingProduct is not null)
+			{
+				existingProduct.Name = currentProduct.Name;
+				existingProduct.Price = currentProduct.Price;
+				existingProduct.Description = currentProduct.Description;
+			}
+		}
+
+		showModal = false;
+	}
+
+	private void HandleCancel()
+	{
+		showModal = false;
+	}
+
+	private void ConfirmDelete(ProductVm product)
+	{
+		productToDelete = product;
+		showDeleteConfirmation = true;
+	}
+
+	private void CloseDeleteConfirmation()
+	{
+		showDeleteConfirmation = false;
+		productToDelete = null;
+	}
+
+	private void DeleteProduct()
+	{
+		if (productToDelete is null)
+		{
+			return;
+		}
+
+		products.Remove(productToDelete);
+		CloseDeleteConfirmation();
+	}
+}

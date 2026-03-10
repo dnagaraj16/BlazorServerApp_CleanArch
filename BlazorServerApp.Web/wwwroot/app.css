@@ -1,3 +1,128 @@
+/* ===== Layout ===== */
+.login-layout {
+    display: flex;
+    min-height: 100vh;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+.login-left {
+    flex: 1;
+    background: linear-gradient(135deg, #003A8F, #005EB8);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 60px;
+}
+
+.branding h1 {
+    font-size: 36px;
+    margin-bottom: 12px;
+}
+
+.branding p {
+    font-size: 16px;
+    max-width: 380px;
+    line-height: 1.5;
+}
+
+.login-right {
+    flex: 1;
+    background: #F9FAFB;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.login-container {
+    width: 100%;
+    max-width: 420px;
+    padding: 40px;
+}
+
+/* ===== Card ===== */
+.login-card {
+    background: white;
+    padding: 32px;
+    border-radius: 8px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+}
+
+/* ===== Form ===== */
+.login-title {
+    text-align: center;
+    margin-bottom: 20px;
+    color: #1F2937;
+}
+
+.form-group {
+    margin-bottom: 18px;
+}
+
+    .form-group label {
+        font-size: 14px;
+        color: #374151;
+        margin-bottom: 6px;
+        display: block;
+    }
+
+.form-input {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 6px;
+    border: 1px solid #D1D5DB;
+    font-size: 14px;
+}
+
+    .form-input:focus {
+        outline: none;
+        border-color: #005EB8;
+    }
+
+/* ===== Button ===== */
+.btn-primary {
+    width: 100%;
+    padding: 12px;
+    margin-top: 10px;
+    background: #005EB8;
+    border: none;
+    border-radius: 6px;
+    color: white;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+    .btn-primary:hover {
+        background: #003A8F;
+    }
+
+/* ===== Links ===== */
+.login-links {
+    text-align: center;
+    margin-top: 14px;
+    font-size: 13px;
+}
+
+    .login-links a {
+        color: #005EB8;
+        text-decoration: none;
+    }
+
+    .login-links span {
+        margin: 0 6px;
+    }
+
+/* ===== Responsive ===== */
+@media (max-width: 768px) {
+    .login-layout {
+        flex-direction: column;
+    }
+
+    .login-left {
+        display: none;
+    }
+}
+
 html, body {
     font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
 }

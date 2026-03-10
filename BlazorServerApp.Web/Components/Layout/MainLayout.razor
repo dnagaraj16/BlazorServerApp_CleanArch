@@ -50,19 +50,32 @@
         </div>
     </header>
 
-    <div style="flex:1;display:flex;max-width:1200px;margin:auto;width:100%;">
-        
-        <nav style="background:#1111a0;color:#fff;width:@(isMenuCollapsed ? "60px" : "220px");transition:width 0.2s;display:flex;flex-direction:column;align-items:@(isMenuCollapsed ? "center" : "flex-start");">
-            <button @onclick="ToggleMenu" style="background:none;border:none;color:#ffb600;padding:12px;font-size:1.2rem;cursor:pointer;width:100%;">
+    <div >
+        @* <nav style="background:#ffffff;color:#000;font-color:black; width:@(isMenuCollapsed ? "60px" : "220px");transition:width 0.2s;display:flex;flex-direction:column;align-items:@(isMenuCollapsed ? "center" : "flex-start");"> *@
+        @*     <button @onclick="ToggleMenu" style="background:none;border:none;color:#ffb600;padding:12px;font-size:1.2rem;cursor:pointer;width:100%;">
                 <span>@(isMenuCollapsed ? "☰" : "⮜")</span>
             </button>
             <div style="width:100%;">
                 <div style="display:@(isMenuCollapsed ? "none" : "block");">
                     <NavMenu />
                 </div>
-            </div>
-        </nav>
-        <main style="flex:1;padding:32px 24px;">
+            </div> *@
+            <!-- Top Navbar -->
+            <nav class="navbar navbar-expand navbar-dark bg-dark">
+                <a class="navbar-brand" href="">MyApp</a>
+                <ul class="navbar-nav">
+                    <li class="nav-item"><NavLink class="nav-link" href="/">Home</NavLink></li>
+                    <li class="nav-item"><NavLink class="nav-link" href="/products">Products</NavLink></li>
+
+                <li class="nav-item"><NavLink class="nav-link" href="/MyProduct">My Product</NavLink></li>
+
+                <li class="nav-item"><NavLink class="nav-link" href="/Inbox">Inbox</NavLink></li>
+
+                    <!-- Add more links as needed -->
+                </ul>
+            </nav>
+        @* </nav> *@
+        <main style="flex:1;padding:32px 24px; height:800px">
             @Body
         </main>
     </div>

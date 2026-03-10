@@ -3,10 +3,13 @@
 @using BlazorServerApp.Application.Abstractions.Auth
 @using BlazorServerApp.Application.Abstractions.Persistence
 @using  BlazorServerApp.Application.DTOs
+@using BlazorServerApp.Web.Components.Products
 @using Microsoft.AspNetCore.Authorization
 @using System.Security.Claims
 @* @attribute [Authorize] *@
 @using Serilog
+@rendermode InteractiveServer
+
 
 @attribute [AllowAnonymous]
 @inject IProductRepository ProductsRepo
@@ -18,9 +21,27 @@
 {
     <div>Welcome, @GetUserName()!</div>
 }
-<h3>Products</h3>
+<h3>Products</h3> &nbsp;
+<button class="btn btn-primary" @onclick="ShowModaldi">New Product</button> &nbsp;&nbsp;
+@if (showModalDialog)
+{
+    <div class="modal show d-block" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Create New Product</h5>
+                    <button type="button" class="btn-close" @onclick="HideModal"></button>
+                </div>
+                <div class="modal-body">
+                    <CreateProduct OnProductCreated="OnProductCreated" />
+                </div>
+            </div>
+        </div>
+        <div class="modal-backdrop fade show"></div>
+    </div>
+}
 
-<button class="btn btn-success mb-2" @onclick="NewProduct">New</button>
+
 
 @if (_Produtitems is null)
 {
@@ -92,19 +113,40 @@ else
 @code {
     private List<BlazorServerApp.Domain.Entities.Product>? _items;
     private List<BlazorServerApp.Application.DTOs.Products.ProductDto>? _Produtitems;
-
-   // private ProductDto newProduct = new();
-    private bool showModal = false;
+    //private bool showModal = false;
+    // private ProductDto newProduct = new();
+    private bool showModalDialog = false;
     private BlazorServerApp.Domain.Entities.Product? _editing;
     protected override async Task OnInitializedAsync(){
-     Log.Information("Getting product list");
+        await LoadProducts();
+
+    }
+
+    private async Task LoadProducts()
+    {
+        Log.Information("Getting product list");
 
         _items = (await ProductsRepo.GetAllAsync(CancellationToken.None)).ToList();
 
         _Produtitems = (await ProductService.GetAllAsync(CancellationToken.None)).ToList();
-     Log.Information("Got product list" );
-    
+        Log.Information("Got product list");
+        StateHasChanged();
     }
+    private void ShowModaldi()
+    {
+        Console.WriteLine("hello");
+        // NewProduct();
+        showModalDialog = true;
+
+    }
+    private void HideModal() => showModalDialog = false;
+
+    private async Task OnProductCreated()
+    {
+        await LoadProducts();
+        HideModal();
+    }
+
     private void NewProduct() => _editing = new BlazorServerApp.Domain.Entities.Product { IsActive = true };
 
     private async Task Edit(int id)
@@ -114,10 +156,10 @@ else
     {
         if (_editing is null) return;
 
-        if (_editing.Id == 0)
-            await ProductsRepo.InsertAsync(_editing, CancellationToken.None);
-        else
-            await ProductsRepo.UpdateAsync(_editing, CancellationToken.None);
+        // if (_editing.Id == 0)
+        //     await ProductsRepo.InsertAsync(_editing, CancellationToken.None);
+        // else
+        //     await ProductsRepo.UpdateAsync(_editing, CancellationToken.None);
 
         _editing = null;
         _items = (await ProductsRepo.GetAllAsync(CancellationToken.None)).ToList();
