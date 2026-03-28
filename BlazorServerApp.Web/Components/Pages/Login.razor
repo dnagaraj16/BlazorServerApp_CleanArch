@@ -11,6 +11,7 @@
 @using BlazorServerApp.Application.DTOs.Auth
 @using System.ComponentModel.DataAnnotations
 @using BlazorServerApp.Web.Components.Layout
+@using System.Globalization
 
 @inject IAuthService Auth
 @inject IHttpContextAccessor HttpContextAccessor
@@ -20,16 +21,16 @@
     <DataAnnotationsValidator />
     <ValidationSummary />
     <div class="card p-3" style="max-width:420px;margin:40px auto;">
-        <h4>Sign in</h4>
+        <h4>@L["Login"]</h4>
 
         <div class="mb-2">
-            <label>Username</label>
+            <label>@L["Username"]</label>
             <InputText class="form-control" @bind-Value="_model.UserName" />
             @* <ValidationMessage For="@(() => _model.UserName)" /> *@
         </div>
 
         <div class="mb-2">
-            <label>Password</label>
+            <label>@L["Password"]</label>
             <InputText class="form-control" type="password" @bind-Value="_model.Password" />
             @* <ValidationMessage For="@(() => _model.Password)" /> *@
         </div>
@@ -39,64 +40,117 @@
             <div class="alert alert-danger">@_error</div>
         }
 
-        <button class="btn btn-primary w-100" type="submit">Login</button>
+        <button class="btn btn-primary w-100" type="submit" isabled="@_isSubmitting">
+            @(_isSubmitting ? "Signing in..." : L["Submit"])
+
+        </button>
+
+        @if (_isSubmitting)
+        {
+            <div class="spinner-border spinner-border-sm"></div>
+        }
+
     </div>
 </EditForm>
+<div class="form @(IsRtl ? "rtl" : "ltr")">
+    <span>Hello...</span>
+
+</div>
+
+<p>
+    @L["Language"]
+    @L["Login"]
+    @L["Password"]
+    @L["Submit"]
+    @L["Username"]
+    Culture: @CultureInfo.CurrentUICulture.Name
+</p>
+
+<p>
+    Raw lookup test: @L["Language"]
+</p>
+
+<p>
+    Missing key test: @L["THIS_KEY_DOES_NOT_EXIST"]
+</p>
+
 
 
 @code {
 
-
+     bool IsRtl => CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
     // Mutable model for form binding
     [SupplyParameterFromForm]
     private LoginModel _model { get; set; } = new();
     private string? _error;
-
+    private CancellationTokenSource? _cts;
     [Parameter]
     [SupplyParameterFromQuery]
     public string? ReturnUrl { get; set; }
-
+    private bool _isSubmitting;
     private async Task HandleLogin()
     {
+
+        // Cancel any previous login attempt
+        _cts?.Cancel();
+        _cts?.Dispose();
+
+        _cts = new CancellationTokenSource();
+        var ctk = _cts.Token;
 
 
         Console.WriteLine($"Username: {_model.UserName}, Password: {_model.Password}");
         _error = null;
 
-       
-
-        // Map mutable model to immutable LoginRequest
-        var request = new LoginRequest(_model.UserName, _model.Password);
-
-         var validator = new LoginRequestValidator();
-        var validationresult = validator.Validate(request);
-        if (!validationresult.IsValid)
+        try
         {
-            // Handle validation errors
-            _error = validationresult.Errors[0].ErrorMessage.ToString();
-            return;
-        }
+            // Give Blazor a chance to render spinner
+            await Task.Yield();
 
-        var result = await Auth.ValidateCredentialsAsync(request, CancellationToken.None);
-        if (!result.Success)
-        {
-            _error = result.Error;
-            return;
-        }
 
-        var claims = new List<Claim>
+
+            // Map mutable model to immutable LoginRequest
+            var request = new LoginRequest(_model.UserName, _model.Password);
+
+            var validator = new LoginRequestValidator();
+            var validationresult = validator.Validate(request);
+            if (!validationresult.IsValid)
+            {
+                // Handle validation errors
+                _error = validationresult.Errors[0].ErrorMessage.ToString();
+                return;
+            }
+
+            var result = await Auth.ValidateCredentialsAsync(request, ctk);
+            if (!result.Success)
+            {
+                _error = result.Error;
+                return;
+            }
+
+            var claims = new List<Claim>
         {
             new(ClaimTypes.NameIdentifier, result.UserId!.Value.ToString()),
             new(ClaimTypes.Name, result.DisplayName ?? _model.UserName),
             new("ActiveRole", "User")
         };
 
-        var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
-        var principal = new ClaimsPrincipal(identity);
+            var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
+            var principal = new ClaimsPrincipal(identity);
 
-        var ctx = HttpContextAccessor.HttpContext!;
-        await ctx.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, principal);
-        Nav.NavigateTo(GetSafeReturnUrl(), forceLoad: true);
+            var ctx = HttpContextAccessor.HttpContext!;
+            await ctx.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, principal);
+            Nav.NavigateTo(GetSafeReturnUrl(), forceLoad: true);
+
+        }
+        catch (OperationCanceledException)
+        {
+            // Silent by design (user navigated away / resubmitted)
+        }
+        finally
+        {
+            _isSubmitting = false;
+        }
 
         // Nav.NavigateTo("/products", forceLoad: true);
     }
@@ -115,6 +169,34 @@
             return "/products";
 
         return ReturnUrl;
+    }
+
+
+    protected override void OnInitialized()
+    {
+        Nav.LocationChanged += OnLocationChanged;
+    }
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
+    {
+        _cts?.Cancel();
+    }
+
+    public void Dispose()
+    {
+        Nav.LocationChanged -= OnLocationChanged;
+        _cts?.Cancel();
+        _cts?.Dispose();
+    }
+
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            var culture = CultureInfo.CurrentUICulture.Name;
+           // await JS.InvokeVoidAsync("setHtmlDirection", culture);
+        }
     }
 
 

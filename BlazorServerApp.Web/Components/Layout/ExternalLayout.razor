@@ -1,5 +1,23 @@
 ﻿@namespace BlazorServerApp.Web.Components.Layout
 @inherits LayoutComponentBase
+@inject IJSRuntime JS
+@using System.Globalization
+@using BlazorServerApp.Web.Components
+<style>
+    html[dir="rtl"] {
+        direction: rtl;
+    }
+
+        html[dir="rtl"] body {
+            text-align: right;
+        }
+
+        html[dir="rtl"] input,
+        html[dir="rtl"] label {
+            text-align: right;
+        }
+
+</style>
 
 <div style="min-height:100vh;display:flex;flex-direction:column;background:#ffffff;">
     <header style="background:#f6f6f6;padding:24px 0;">
@@ -7,11 +25,24 @@
             <img src="https://www.sabic.com/assets/images/logo.svg" alt="SABIC Logo" style="height:48px;margin-right:16px;" />
             <span style="color:#ffb600;font-size:2rem;font-weight:600;">Blazor Portal</span>
         </div>
+
     </header>
 
     <main style="flex:1;display:flex;align-items:center;justify-content:center;">
         <div style="width:100%;max-width:420px;">
             <div class="shadow" style="background:white;border-radius:12px;padding:32px 24px;">
+
+
+
+                <p style="font-size:12px;color:red">
+                    Current culture: @CultureInfo.CurrentUICulture.Name
+                </p>
+
+                <div class="top-bar">
+                    <ChangeLanguageComponent />
+                </div>
+
+
                 @Body
             </div>
         </div>
@@ -22,3 +53,29 @@
     </footer>
 </div>
 
+@code {
+
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await JS.InvokeVoidAsync(
+                "setHtmlDirection",
+                CultureInfo.CurrentUICulture.Name);
+        }
+    }
+
+
+
+
+
+
+
+    // window.setDirection = function(culture)
+    // {
+    //     document.documentElement.dir = culture.startsWith("ar") ? "rtl" : "ltr";
+    //     document.documentElement.lang = culture;
+    // };
+
+}

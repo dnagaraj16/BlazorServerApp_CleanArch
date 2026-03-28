@@ -1,0 +1,57 @@
+﻿@page "/Blazorlogin"
+@inject NavigationManager Nav
+@inject HttpClient Http
+@rendermode InteractiveServer
+@using BlazorServerApp.Web.models
+@using System.Globalization
+<ChangeLanguageComponent></ChangeLanguageComponent>
+<p>
+    @L["Language"]
+    @L["Login"]
+    @L["Password"]
+    @L["Submit"]
+    @L["Username"]
+    Culture: @CultureInfo.CurrentUICulture.Name
+
+</p>
+<EditForm Model="@Input" OnValidSubmit="Submit" FormName="LoginForm">
+    <DataAnnotationsValidator />
+    <ValidationSummary />
+
+    <div class="form-group">
+        <label>Username</label>
+        <InputText @bind-Value="Input.UserName"
+                   class="form-control" />
+        <ValidationMessage For="@(() => Input.UserName)" />
+           
+        <input type="hidden" name="ReturnUrl" value="/" />
+    </div>
+
+    <div class="form-group">
+        <label>Password</label>
+        <InputText @bind-Value="Input.Password"
+                   type="password"
+                   class="form-control" />
+        <ValidationMessage For="@(() => Input.Password)" />
+    </div>
+
+    <button class="btn btn-primary" type="submit">
+        Sign In
+    </button>
+</EditForm>
+
+@code {
+    private SecureLoginInputModel Input { get; set; } = new(); 
+
+   private  async Task Submit()
+    {
+      //  Redirect to Razor Page with POST
+        Nav.NavigateTo("/secureLogin", forceLoad: true);
+     //   Nav.NavigateTo("/secureLogin", forceLoad: true);
+
+        // var resp = await Http.PostAsJsonAsync("/auth/login", Input);
+        // if (resp.IsSuccessStatusCode)
+        //     Nav.NavigateTo("/", forceLoad: true);
+
+    }
+}

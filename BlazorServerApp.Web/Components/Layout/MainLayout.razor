@@ -45,35 +45,40 @@
                             style="margin-left:16px;background:#ffb600;color:#0033a0;border:none;padding:6px 16px;border-radius:4px;font-weight:600;cursor:pointer;">
                         Logout
                     </button>
+                    <a href="/logout">Logout from app</a>
+                    <form action="/logout" method="post">
+                        <button type="submit" class="nav-link btn btn-link" >logout</button>
+
+                    </form>
                 }
             </div>
         </div>
     </header>
 
-    <div >
+    <div>
         @* <nav style="background:#ffffff;color:#000;font-color:black; width:@(isMenuCollapsed ? "60px" : "220px");transition:width 0.2s;display:flex;flex-direction:column;align-items:@(isMenuCollapsed ? "center" : "flex-start");"> *@
         @*     <button @onclick="ToggleMenu" style="background:none;border:none;color:#ffb600;padding:12px;font-size:1.2rem;cursor:pointer;width:100%;">
-                <span>@(isMenuCollapsed ? "☰" : "⮜")</span>
-            </button>
-            <div style="width:100%;">
-                <div style="display:@(isMenuCollapsed ? "none" : "block");">
-                    <NavMenu />
-                </div>
-            </div> *@
-            <!-- Top Navbar -->
-            <nav class="navbar navbar-expand navbar-dark bg-dark">
-                <a class="navbar-brand" href="">MyApp</a>
-                <ul class="navbar-nav">
-                    <li class="nav-item"><NavLink class="nav-link" href="/">Home</NavLink></li>
-                    <li class="nav-item"><NavLink class="nav-link" href="/products">Products</NavLink></li>
+        <span>@(isMenuCollapsed ? "☰" : "⮜")</span>
+        </button>
+        <div style="width:100%;">
+        <div style="display:@(isMenuCollapsed ? "none" : "block");">
+        <NavMenu />
+        </div>
+        </div> *@
+        <!-- Top Navbar -->
+        <nav class="navbar navbar-expand navbar-dark bg-dark">
+            <a class="navbar-brand" href="">MyApp</a>
+            <ul class="navbar-nav">
+                <li class="nav-item"><NavLink class="nav-link" href="/">Home</NavLink></li>
+                <li class="nav-item"><NavLink class="nav-link" href="/products">Products</NavLink></li>
 
                 <li class="nav-item"><NavLink class="nav-link" href="/MyProduct">My Product</NavLink></li>
 
                 <li class="nav-item"><NavLink class="nav-link" href="/Inbox">Inbox</NavLink></li>
 
-                    <!-- Add more links as needed -->
-                </ul>
-            </nav>
+                <!-- Add more links as needed -->
+            </ul>
+        </nav>
         @* </nav> *@
         <main style="flex:1;padding:32px 24px; height:800px">
             @Body

@@ -1,0 +1,47 @@
+﻿@rendermode InteractiveServer
+@inject IJSRuntime JS
+@using System.Globalization
+
+<div class="top-bar">
+    <button @onclick="ToggleLanguage" type="button">
+        @L["Language"]
+    </button>
+</div>
+
+
+<h4>Embedded resources:</h4>
+<ul>
+    @foreach (var r in typeof(BlazorServerApp.Web.Resources.SharedResource)
+    .Assembly
+    .GetManifestResourceNames())
+    {
+        <li>@r</li>
+    }
+</ul>
+
+<p>Culture: @CultureInfo.CurrentUICulture.Name</p>
+<p>Language: @L["Language"]</p>
+<p>Login: @L["Login"]</p>
+
+
+@code {
+    private async Task ToggleLanguage()
+    {
+        Console.WriteLine("Language toggle clicked");
+        var current = CultureInfo.CurrentUICulture.Name;
+        var next = current.StartsWith("ar") ? "en-US" : "ar-SA";
+        await JS.InvokeVoidAsync("setCulture", next);
+    }
+
+
+
+    // protected override async Task OnAfterRenderAsync(bool firstRender)
+    // {
+    //     if (firstRender)
+    //     {
+    //         await JS.InvokeVoidAsync(
+    //             "setHtmlDirection",
+    //             CultureInfo.CurrentUICulture.Name);
+    //     }
+    // }
+}

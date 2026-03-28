@@ -17,4 +17,9 @@ namespace BlazorServerApp.Infrastructure.Persistence
             => _db.Database.ExecuteSqlInterpolatedAsync(sql, ct); // parameterized [2](https://learn.microsoft.com/en-us/ef/core/querying/sql-queries)  
     }
 
+//## can we extend this class to insert, update and delete using stored procedures
+
+
+
+
 }

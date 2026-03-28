@@ -10,5 +10,13 @@ namespace BlazorServerApp.Application.DTOs.Auth
     public record LoginRequest(string UserName, string Password);
 
     // Mutable model for form
-   
+
+    public sealed class SecureLoginRequest
+    {
+        [Required(ErrorMessage = "Username is required.")]
+        public string UserName { get; set; } = string.Empty;
+        [Required(ErrorMessage = "Password is required.")]
+        public string Password { get; set; } = string.Empty;
+    }
+
 }

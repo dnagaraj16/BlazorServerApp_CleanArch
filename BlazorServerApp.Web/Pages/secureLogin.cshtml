@@ -1,0 +1,38 @@
+﻿@page "/secureLogin"
+@using Microsoft.AspNetCore.Authorization
+@using BlazorServerApp.Application.DTOs.Auth;
+@using BlazorServerApp.Web.Pages
+@attribute [AllowAnonymous]
+@model SecureLoginModel
+@using  BlazorServerApp.Web.Components.Layout;
+@Layout = "ExternalLayout"
+
+@* // ## div to capture username to password
+ *@
+<div class="login-container">
+    <h2>Secure Login</h2>
+
+    <form method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="ReturnUrl" />
+        <div asp-validation-summary="All" class="text-danger"></div>
+        <div class="form-group">
+            <label asp-for="Input.UserName"></label>
+            <input asp-for="Input.UserName" class="form-control" required />
+            <span asp-validation-for="Input.UserName" class="text-danger"></span>
+
+        </div>
+        <div class="form-group">
+            <label asp-for="Input.Password"></label>
+            <input asp-for="Input.Password" type="password" required class="form-control" autocomplete="current-password" />
+            <span asp-validation-for="Input.Password" class="text-danger"></span>
+        </div>
+        <button type="submit" class="btn-primary">Sign In</button>
+    </form>
+</div>
+
+
+@{
+
+
+}
